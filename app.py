@@ -55,7 +55,7 @@ TEXT = {
     "en": {
         "tagline": "Newborn jaundice screening for parents",
         "pill": "Screening tool, not a diagnosis",
-        "caption": "It does not replace a doctor or a blood test.",
+        "caption": "Screening aid, not a diagnosis. A low result never rules out jaundice.",
         "step1": "Add a photo",
         "step2": "Tell us about your baby",
         "step3": "Your result",
@@ -74,7 +74,7 @@ TEXT = {
         "advice": "Advice",
         "sources": "Sources",
         "report": "Download report for the doctor",
-        "ask": "Ask a question about newborn jaundice",
+        "ask": "Ask a question about jaundice",
         "ask_box": "Your question",
         "ask_btn": "Get answer",
         "labels": {"low": "Low", "high": "High", "unsure": "Unsure",
@@ -86,7 +86,7 @@ TEXT = {
     "ur": {
         "tagline": "والدین کے لیے نوزائیدہ بچوں کے یرقان کی جانچ",
         "pill": "ابتدائی جانچ، تشخیص نہیں",
-        "caption": "یہ ڈاکٹر یا خون کے ٹیسٹ کا متبادل نہیں۔",
+        "caption": "ابتدائی جانچ، تشخیص نہیں۔ کم خطرے کا نتیجہ یرقان کو رد نہیں کرتا۔",
         "step1": "تصویر شامل کریں",
         "step2": "اپنے بچے کے بارے میں بتائیں",
         "step3": "آپ کا نتیجہ",
@@ -177,7 +177,7 @@ st.markdown(
     f'<div class="brand"><h1>NeoCare AI</h1><p>{clean(t["tagline"])}</p>'
     f'<span class="pill">{clean(t["pill"])}</span></div>',
     unsafe_allow_html=True)
-st.caption(t["caption"])
+st.info(t["caption"])
 
 # ---------- step 1: photo ----------
 image, photo_ok = None, False
@@ -222,6 +222,7 @@ if st.button(t["check"], type="primary", disabled=not photo_ok):
         print("Prediction error:", e)
 
 # ---------- step 3: result ----------
+result = None
 if "inputs" in st.session_state:
     risk, confidence, age_used, symptoms_used = st.session_state["inputs"]
     cache = st.session_state.setdefault("results", {})
@@ -264,20 +265,21 @@ if "inputs" in st.session_state:
                                build_report(risk, confidence, age_used, symptoms_used, result),
                                file_name="neocare_report.txt")
 
-        with st.expander(t["ask"]):
-            question = st.text_input(t["ask_box"])
-            if question and st.button(t["ask_btn"]):
-                try:
-                    from guidance import ask_guidance
-                    with st.spinner("..."):
-                        ans = ask_guidance(question, lang, result["urgency"])
-                    cls = "advice urdu" if lang == "ur" else "advice"
-                    st.markdown(f'<div class="{cls}">{clean(ans["answer"])}</div>',
-                                unsafe_allow_html=True)
-                    if ans["sources"]:
-                        st.caption(f"{t['sources']}: " + ", ".join(ans["sources"]))
-                except Exception as e:
-                    st.error(t["err_guidance"])
-                    print("Guidance error:", e)
+with st.expander(t["ask"]):
+    question = st.text_input(t["ask_box"])
+    if question and st.button(t["ask_btn"]):
+        try:
+            from guidance import ask_guidance
+            with st.spinner("..."):
+                ans = ask_guidance(question, lang, result["urgency"] if result else None)
+            cls = "advice urdu" if lang == "ur" else "advice"
+            st.markdown(f'<div class="{cls}">{clean(ans["answer"])}</div>',
+                        unsafe_allow_html=True)
+            if ans["sources"]:
+                st.caption(f"{t['sources']}: " + ", ".join(ans["sources"]))
+        except Exception as e:
+            st.error(t["err_guidance"])
+            print("Guidance error:", e)
+
 
 st.markdown(f'<div class="foot">{clean(t["footer"])}</div>', unsafe_allow_html=True)
