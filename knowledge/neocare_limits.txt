@@ -1,0 +1,9 @@
+SOURCE: NeoCare AI project notes (what the screening tool can and cannot do)
+
+NeoCare AI is a screening aid. It is not a diagnosis and it does not replace a bilirubin blood test.
+
+The photo model can miss some babies who have high bilirubin, so a low result never rules out jaundice.
+
+The model was trained on close-up skin photos taken with a colour card. Ordinary phone photos without the card may be less accurate.
+
+Warning signs always mean see a doctor now, whatever the photo result says: yellow colour in the first 24 hours, yellow spreading to the legs or soles, a very sleepy baby, poor feeding, fewer wet nappies, a high-pitched cry, back arching, fever, very pale stools or dark urine.
