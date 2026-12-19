@@ -31,7 +31,7 @@ df["image_path"] = df["image_idx"].apply(lambda x: str(IMG_DIR / str(x)))
 missing_imgs = [p for p in df["image_path"] if not Path(p).exists()]
 print("Missing images:", len(missing_imgs))
 
-df["calc_high_risk"] = (df["blood(mg/dL)"] >= 12.9).astype(int)
+df["calc_high_risk"] = (df["blood(mg/dL)"] > 12.9).astype(int)
 mismatches = df[df["calc_high_risk"] != df["Treatment"]]
 print("Mismatches vs Treatment:", len(mismatches))
 print("Treatment counts:\n", df["Treatment"].value_counts(dropna=False))
@@ -51,8 +51,13 @@ assert set(train_df["patient_id"]).isdisjoint(test_df["patient_id"])
 assert set(val_df["patient_id"]).isdisjoint(test_df["patient_id"])
 
 OUT_DIR.mkdir(exist_ok=True)
-cols = ["patient_id", "image_idx", "image_path", "Treatment"]
+cols = ["patient_id", "image_idx", "Treatment"]
 train_df[cols].to_csv(OUT_DIR / "train.csv", index=False)
 val_df[cols].to_csv(OUT_DIR / "val.csv", index=False)
 test_df[cols].to_csv(OUT_DIR / "test.csv", index=False)
 print("Saved train.csv, val.csv, test.csv to", OUT_DIR)
+for name, part in [("train", train_df), ("val", val_df), ("test", test_df)]:
+    print(name, "- babies:", part["patient_id"].nunique(),
+          "| images:", len(part),
+          "| high:", int(part["Treatment"].sum()),
+          "| low:", int((part["Treatment"] == 0).sum()))
