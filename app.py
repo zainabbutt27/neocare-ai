@@ -120,6 +120,7 @@ TEXT = {
 def check_quality(image):
     """Thresholds checked on 6 dataset photos (blur 115-310, brightness 117-134)."""
     gray = cv2.cvtColor(np.array(image.convert("RGB")), cv2.COLOR_RGB2GRAY)
+    gray = cv2.resize(gray, (640, 480))
     blur_score = cv2.Laplacian(gray, cv2.CV_64F).var()
     brightness = gray.mean()
     if blur_score < 70:
@@ -153,7 +154,7 @@ def build_report(risk, confidence, age_days, symptoms, result):
         "NeoCare AI - screening report (not a diagnosis)",
         "",
         f"Baby's age: {age_days} day(s)",
-        f"Image risk: {risk} ({confidence:.0%} confidence)",
+                f"Image risk: {risk}",
         f"Urgency: {result['urgency']}",
         "Danger signs reported: " + (", ".join(DANGER_QUESTIONS[s]["en"] for s in symptoms) or "none"),
         "",
@@ -251,7 +252,6 @@ if "inputs" in st.session_state:
                 f'<div class="{"on-" + k if k == risk else ""}">{clean(labels[k])}</div>'
                 for k in ("low", "unsure", "high"))
             st.markdown(f'<div class="scale">{scale}</div>', unsafe_allow_html=True)
-           
 
             st.write(f"**{t['advice']}**")
             cls = "advice urdu" if lang == "ur" else "advice"
