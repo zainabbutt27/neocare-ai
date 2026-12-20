@@ -251,8 +251,7 @@ if "inputs" in st.session_state:
                 f'<div class="{"on-" + k if k == risk else ""}">{clean(labels[k])}</div>'
                 for k in ("low", "unsure", "high"))
             st.markdown(f'<div class="scale">{scale}</div>', unsafe_allow_html=True)
-            st.progress(float(min(max(confidence, 0.0), 1.0)))
-            st.caption(f"{confidence:.0%} {t['confidence']}")
+           
 
             st.write(f"**{t['advice']}**")
             cls = "advice urdu" if lang == "ur" else "advice"
