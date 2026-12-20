@@ -1,11 +1,3 @@
-# neocare-ai
-AI-assisted screening for newborn jaundice with guidance in Urdu and English.
-## Data & Splits
-- **Source:** NeoJaundice dataset (Xuzhou Central Hospital; 745 babies, 2,235 images; CC0 licence; Figshare DOI: `10.6084/m9.figshare.22302559`).
-- **Label:** `Treatment` (1 = high risk, 0 = low risk), which matches the rule blood > 12.9 mg/dL. 1,302 images are low risk and 933 are high risk.
-- **Leakage prevention:** split by `patient_id` into `train.csv`, `val.csv` and `test.csv` (70/15/15), so all 3 photos of a newborn stay in one split. 0 patient overlap. `blood(mg/dL)` and `Treatment` are never used as model inputs.
-- **Storage:** raw images are not on GitHub. The small split CSVs (image names and labels only) are in `splits_output/`.
-- **Limitations:** screening aid only, not a medical diagnosis. One hospital, and photos include a colour card. Performance on ordinary phone photos is unverified.
 # NeoCare AI
 
 AI-assisted screening for newborn jaundice with guidance in Urdu and English.
@@ -37,7 +29,7 @@ The system uses image-based machine learning, symptom-related questions, predefi
 - **Model inputs:** blood(mg/dL) and Treatment are not used as model input features.
 - **Storage:** Raw images are not stored on GitHub. Split CSV files are available in `splits_output/`.
 
-**Label threshold:** Exact threshold requires confirmation from the dataset processing code.
+**Label threshold:** Treatment = 1 when blood(mg/dL) is above 12.9 (verified: 0 mismatches; the 15 rows at exactly 12.9 are labelled 0).
 
 ## 5. Key Features
 
@@ -107,3 +99,15 @@ NeoJaundice dataset, Xuzhou Central Hospital, via Figshare.
 ## Live app
 https://neocare-ai.streamlit.app/
 (Runs on Python 3.13 on Streamlit Community Cloud.)
+If the app is asleep, press the wake-up button and wait about a minute.
+
+
+## Model Results
+Held-out test set (336 photos from 112 babies not used in training): decision threshold 0.22 (chosen on the validation set), AUC 0.778, recall 0.889 (104 of 117 high-risk photos flagged, 13 missed), precision 0.505 (102 false alarms), accuracy 0.658. Confusion matrix [[117, 102], [13, 104]]. The model favours catching cases over avoiding false alarms. Details: MODEL.REPORT.md. This is not clinical validation.
+
+## Team
+- Misbah ul Hassan: dataset
+- Javeria: model development
+- Hareem: application development and demo
+- Zainab Irfan: agentic AI, RAG and safety logic
+- Eman Zahra: testing, documentation and conclusion
