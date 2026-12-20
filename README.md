@@ -96,3 +96,14 @@ NeoJaundice dataset, Xuzhou Central Hospital, via Figshare.
 - Performance on ordinary phone photos without a colour card is unverified.
 - Model predictions are not guaranteed to be correct.
 - The system is not a medical diagnostic device.
+
+
+## Agent and RAG
+- **Safety rules (agent.py):** fixed Python rules decide the urgency (urgent, soon or routine) from the photo result, the baby's age and the danger-sign answers. Any danger sign means "see a doctor now", whatever the photo says. A language model never decides urgency.
+- **Explanation (llm.py):** Groq (openai/gpt-oss-120b) explains the result in simple Urdu or English. If Groq fails, ready-written messages are shown, so the app still works.
+- **Guidance agent with RAG (guidance.py, rag.py):** parents can ask follow-up questions. The agent searches short notes based on NHS and NICE guidance, answers only from what it finds, and shows its sources. If nothing relevant is found, it says it has no reliable information.
+- **Safety:** no diagnosis, no medicine advice, and photos are never sent to the language model.
+
+## Live app
+https://neocare-ai.streamlit.app/
+(Runs on Python 3.13 on Streamlit Community Cloud.)
