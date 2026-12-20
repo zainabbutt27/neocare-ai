@@ -6,8 +6,8 @@ from PIL import Image
 
 IMG_SIZE = (224, 224)
 MODEL_PATH = Path(__file__).parent / "mobilenetv2_jaundice.keras"
-THRESHOLD = 0.59        # chosen on the validation set
-UNSURE_MARGIN = 0.08    # scores within +/-0.08 of the threshold count as "unsure"
+THRESHOLD = 0.22        # chosen on the validation set (F1)
+UNSURE_MARGIN = 0.04    # scores within +/-0.04 of the threshold count as "unsure"
 PREPROCESS = "mobilenet_v2"   # or "divide_255": must match training (see check)
 _model = None
 
